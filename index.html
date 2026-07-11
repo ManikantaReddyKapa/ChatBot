@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React UMD Example</title>
+    <style>
+        button{
+            background-color:green;
+            color:white;
+            height:35px;
+            border-radius:5px;
+            margin-left:10px;
+        }
+        #input {
+            flex-grow: 1;
+            height: 30px;
+            border-radius: 5px;
+        }
+        #inputContainer{
+            display:flex;
+            margin-bottom:10px;
+            flex-grow:1;
+        }
+        body{
+    font-family: Arial, sans-serif;
+    background:#f5f5f5;
+}
+
+#robotMessage,
+#userMessage{
+    display:flex;
+    align-items:flex-start;
+    margin:15px 0;
+}
+
+#robotMessage{
+    justify-content:flex-start;
+}
+
+#userMessage{
+    justify-content:flex-end;
+}
+
+#robotMessage img,
+#userMessage img{
+    width:45px;
+    height:45px;
+}
+
+#robotMessage{
+    gap:10px;
+}
+
+#userMessage{
+    gap:10px;
+}
+#app{
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 600px;
+}
+#clearButton{
+    background-color: #e53935;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 18px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 15px;
+    transition: background-color 0.3s, transform 0.2s;
+  
+}
+
+#clearButton:hover{
+    background-color: #c62828;
+    transform: scale(1.05);
+}
+
+#clearButton:active{
+    transform: scale(0.98);
+}
+
+body{
+    background-color: #efeae2;
+}
+
+
+    </style>
+</head>
+
+<body>
+
+    <div class="root"></div>
+
+    <!-- React and ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script src="https://unpkg.com/supersimpledev/chatbot.js"></script>
+
+
+    <script type="text/babel">
+
+        
+        
+
+        function InputComponent({ arr, setArr }) {
+            const [msg,setMsg]=React.useState("");
+
+            function chatInput(e){
+
+                setMsg(e.target.value);
+                console.log(msg);
+            }
+            
+            function sendMessage(){
+                const response=Chatbot.getResponse(msg);
+                setArr([...arr, { msg:msg, sender: "user" }, { msg:response, sender: "robot" }]);
+                setMsg("");
+               
+              
+               
+            }
+            return <div id="inputContainer">
+                <input id="input" type="text" placeholder="Type something..." onChange={chatInput} value={msg} />
+                <button onClick={sendMessage}>send</button>
+
+
+            </div>
+        }
+
+        function ChatmessageComponent({ msg, sender }) {
+            return <div id={sender==="robot"?"robotMessage":"userMessage"}>
+
+              {sender==="robot" && <img src="c1.jpg" alt="robot" width="50" height="50" />}
+              {msg}
+              {sender === "user" && <img src="u1.jpg" alt="user" width="50" height="50" />}
+            </div>
+        }
+
+       function ChatMessageBox({ arr }){
+       
+        return <>
+                {arr.map(({msg,sender})=>{
+                
+                        return <ChatmessageComponent msg={msg}
+                         sender={sender} 
+                         key={crypto.randomUUID()}
+                        />
+                })}
+              </>
+        
+       } 
+
+        function App() {
+
+            const [arr, setArr] = React.useState([
+                
+            ]);
+
+            return (
+                <div id="app">
+                    <InputComponent arr={arr} setArr={setArr} />
+                    <ChatMessageBox arr={arr} />
+                    {arr.length > 0 && (
+                        <button id="clearButton" onClick={() => setArr([])}>
+                            clear
+                        </button>
+                    )}
+                </div>
+
+            );
+        }
+
+        const root = document.querySelector(".root");
+
+        ReactDOM.createRoot(root).render(
+            <App />
+        );
+    </script>
+
+</body>
+
+</html>
